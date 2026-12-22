@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: bugflow-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: PT24H
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://bugflow-web.onrender.com
+      - key: ATTACHMENTS_DIRECTORY
+        value: /app/uploads
+
+  - type: web
+    name: bugflow-web
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    healthCheckPath: /
+    envVars:
+      - key: VITE_API_URL
+        value: https://bugflow-api.onrender.com/api
+      - key: VITE_WS_URL
+        value: wss://bugflow-api.onrender.com/ws

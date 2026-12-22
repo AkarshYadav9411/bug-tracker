@@ -23,7 +23,9 @@ export function AuthProvider({ children }) {
       return;
     }
     authApi.me().then(({ data }) => setUser(data))
-      .catch(signOut)
+      .catch((error) => {
+        if (error.response?.status === 401) signOut();
+      })
       .finally(() => setLoading(false));
   }, [signOut]);
 
