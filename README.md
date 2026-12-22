@@ -89,6 +89,32 @@ VITE_API_URL=http://localhost:8080/api
 VITE_WS_URL=ws://localhost:8080/ws
 ```
 
+## Deploy the application
+
+### Backend on Render
+
+The repository includes a `Dockerfile` and `render.yaml` for deployment on Render. Create a Render Web Service from this repository and add these environment variables:
+
+- `DATABASE_URL`
+- `DATABASE_USERNAME`
+- `DATABASE_PASSWORD`
+- `JWT_SECRET` — a Base64-encoded secret representing at least 32 bytes
+- `JWT_EXPIRATION` — for example, `PT24H`
+- `CORS_ALLOWED_ORIGINS` — the URL of the deployed frontend
+
+Render provides the `PORT` value automatically. The application uses it when it starts.
+
+### Frontend on Vercel
+
+Set the project root to `frontend` and add:
+
+```properties
+VITE_API_URL=https://your-backend-domain/api
+VITE_WS_URL=wss://your-backend-domain/ws
+```
+
+Replace `your-backend-domain` with the public URL of your backend. Make sure that the same Vercel URL is included in the backend's `CORS_ALLOWED_ORIGINS` setting.
+
 ## Run with Docker
 
 First add your real database credentials and JWT secret to `.env`.
@@ -118,6 +144,13 @@ npm run build
 ```
 
 The backend test suite uses H2 and does not connect to or modify your Neon database.
+
+## Security notes
+
+- Never commit `.env` files, database passwords, or JWT secrets.
+- Use `.env.example` as a template for local configuration.
+- Use a strong, unique JWT secret in every environment.
+- Restrict `CORS_ALLOWED_ORIGINS` to trusted frontend URLs in production.
 
 ## Main API endpoints
 
